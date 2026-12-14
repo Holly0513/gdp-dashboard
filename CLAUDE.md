@@ -66,6 +66,9 @@ JSON 寫法（單一動作）：
 - `python3 templates/hand_write.py --mp4` → previews/hand_write_sceneA.mp4（540x960 示意，24fps）
 - 程式內：`render_frame(scene, t, words)`、`render_mp4(scene, words, path)`
 
+### 舞台位置（定案）
+- 範例幕 A：房子 box y=860、大數字 y=1185、頭期款 y=1355（已整體上移 30px，紅圈下緣與字幕留白約 120px）。
+
 ### 已知限制
 - 手部素材來源僅 200px 放大 4 倍，邊緣略軟；手是通用女性手，非 Holly 本人。
 - 台股慣例漲紅跌綠，`arrow_up`/`arrow_down` 預設皆深藍（down 範例改紅）；用顏色需與腳本一致，可用 `color` 覆蓋。
