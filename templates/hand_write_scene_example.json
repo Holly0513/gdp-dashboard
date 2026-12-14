@@ -397,9 +397,9 @@
      "image": "assets/demo/reveal_demo.png",
      "box": [
       80,
-      500,
+      465,
       1000,
-      1260
+      1225
      ],
      "rows": 6,
      "mode": "draw",

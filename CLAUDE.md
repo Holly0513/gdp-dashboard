@@ -25,7 +25,7 @@
 | `highlight` | 琥珀金螢光筆（文字中下半部） | `target` |
 | `underline` | 金色底線 | `target` |
 | `icon` | 手繪圖示一筆一畫長出 | `icon`、`box`=[x,y,w,h]；圖示庫：house / moneybag / scale / arrow_down / arrow_up / check / question |
-| `reveal` | 筆刷遮罩揭露底圖（手左右刷動，不需分解圖） | `image`、`box`、`rows` |
+| `reveal` | 筆刷遮罩揭露底圖（手左右刷動，不需分解圖）；底圖固定 24px 圓角 + 2px 深藍細邊框 | `image`、`box`、`rows`；可選 `radius`、`border_color`、`border_w` |
 | `tap` | 點重點：輕敲兩下 + 效果 | `target` 或 `box`；`style`=ripple（金色波紋）/ circle（手繪紅圈）/ both |
 | `show` | 文字淡入 | `target`（文字 id） |
 
@@ -68,6 +68,9 @@ JSON 寫法（單一動作）：
 
 ### 舞台位置（定案）
 - 範例幕 A：房子 box y=860、大數字 y=1185、頭期款 y=1355（已整體上移 30px，紅圈下緣與字幕留白約 120px）。
+
+### 刷出底圖排版（定案）
+- 範例幕 C：底圖 box y=465~1225（較初版上移 35px），與下方提示小字留白充足；底圖 24px 圓角 + 2px 深藍邊框（可用 `border_color` 改琥珀金）。
 
 ### 已知限制
 - 手部素材來源僅 200px 放大 4 倍，邊緣略軟；手是通用女性手，非 Holly 本人。

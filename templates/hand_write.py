@@ -457,6 +457,22 @@ def draw_text(img, tx, alpha=1.0):
     img.alpha_composite(lay)
 
 
+def _rounded_framed(pic, r, color, bw):
+    """底圖加圓角（預設 24px）與細邊框（預設 2px 深藍）；4 倍超取樣讓圓角邊緣平滑。"""
+    w, h = pic.size
+    S = 4
+    m = Image.new("L", (w * S, h * S), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, w * S - 1, h * S - 1], radius=r * S, fill=255)
+    m = m.resize((w, h), Image.LANCZOS)
+    ring = Image.new("L", (w * S, h * S), 0)
+    ImageDraw.Draw(ring).rounded_rectangle([0, 0, w * S - 1, h * S - 1], radius=r * S, outline=255, width=bw * S)
+    ring = ring.resize((w, h), Image.LANCZOS)
+    out = pic.copy()
+    out.paste(Image.new("RGBA", (w, h), color + (255,)), (0, 0), ring)
+    out.putalpha(ImageChops_multiply(out.getchannel("A"), m))
+    return out
+
+
 def render_frame(scene, t, words, with_chrome=True):
     """渲染某一幕在場景時間 t（秒）的畫面。"""
     t0 = scene.get("t0", 0.0)
@@ -470,6 +486,7 @@ def render_frame(scene, t, words, with_chrome=True):
         if a.type == "reveal" and a.p(t) > 0 and a.img is not None:
             x0, y0, x1, y1 = a.box
             pic = a.img.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+            pic = _rounded_framed(pic, a.a.get("radius", 24), tuple(a.a.get("border_color", NAVY)), a.a.get("border_w", 2))
             polys, _ = a.trace.at(a.p(t))
             m = _stroke_layer(polys, (255, 255, 255), int(a.hh * 1.25), 255).getchannel("A").filter(ImageFilter.GaussianBlur(6))
             full = Image.new("RGBA", (W, H), (0, 0, 0, 0))
