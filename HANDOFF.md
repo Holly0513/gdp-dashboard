@@ -39,6 +39,6 @@
 ## hand_write（手繪紙筆試算風，主力招牌版型）
 - 完整規格、動作 type、三種 mode、關鍵字觸發、分鏡標註範例：見 `CLAUDE.md`
 - 程式 `templates/hand_write.py`；範例 `templates/hand_write_scene_example.json` / `hand_write_words_example.json`
-- 已完成：螢光筆下移到中下半部且無底線、房子屋頂改琥珀金、圖示庫（6 種 + 問號）、筆刷揭露遮罩、draw/point/auto_ink、關鍵字時間軸觸發、mp4 示意輸出
+- 定案封存：純手繪版（便利貼／筆刷揭露已移除）；圖片出現＝手輕點一下 + 圓角圖片 0.95 倍 ease_out 浮現（`photo`）；舞台已上移 30px
 - 手部素材 `assets/hand_pen.png`：俯視角度（Canva 生成共 2 次，第 1 次側面被退回）
 - 待辦：專案內無既有逐字時間軸，格式為約定的 words.json，需對接實際輸出；尚無分鏡文字→JSON 的解析器（可選）

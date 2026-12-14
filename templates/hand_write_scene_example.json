@@ -354,9 +354,9 @@
    ]
   },
   {
-   "name": "C 照片拍貼 photo_drop（取代舊的筆刷刷出）",
+   "name": "C 圖片出現：手輕點一下 → 圓角圖片 0.95 倍柔和浮現",
    "t0": 30.0,
-   "duration": 6.0,
+   "duration": 4.0,
    "header": {
     "kicker": "FINANCIAL CHECK  ·  租房 vs 買房 試算",
     "title": "租房還是買房　誰贏",
@@ -369,13 +369,13 @@
     "active": 1
    },
    "subtitle": [
-    "照片像實體相片",
-    "自然貼上版面"
+    "手輕點一下，",
+    "圖片浮現"
    ],
    "texts": [
     {
      "id": "cap",
-     "text": "（示意底圖：AI 生成圖會用同樣方式貼上）",
+     "text": "（示意底圖：AI 生成圖會用同樣方式出現）",
      "xy": [
       540,
       1250
@@ -392,8 +392,8 @@
    ],
    "actions": [
     {
-     "id": "pd",
-     "type": "photo_drop",
+     "id": "pic",
+     "type": "photo",
      "image": "assets/demo/reveal_demo.png",
      "box": [
       80,
@@ -401,96 +401,8 @@
       920,
       690
      ],
-     "trigger": "看畫面",
-     "dur": 0.55
-    }
-   ]
-  },
-  {
-   "name": "D 便利貼覆蓋重點 + 拍貼 + 手只用來劃掉／點重點（4 秒測試）",
-   "t0": 0.0,
-   "duration": 4.0,
-   "header": {
-    "kicker": "FINANCIAL CHECK  ·  租房 vs 買房 試算",
-    "title": "租房還是買房　誰贏",
-    "note": "試算示意｜自住、貸款八成、利率 2.3%｜非投資建議",
-    "steps": [
-     "01 迷思",
-     "02 算到底",
-     "03 結論"
-    ],
-    "active": 1
-   },
-   "subtitle": [
-    "先劃掉迷思，",
-    "再貼上結論"
-   ],
-   "texts": [
-    {
-     "id": "myth",
-     "text": "「租房是在幫房東繳房貸」",
-     "xy": [
-      120,
-      540
-     ],
-     "size": 54
-    }
-   ],
-   "actions": [
-    {
-     "id": "strike",
-     "type": "strike",
-     "target": "myth",
-     "mode": "draw",
-     "at": 0.2,
-     "dur": 0.8
-    },
-    {
-     "id": "note",
-     "type": "sticky",
-     "box": [
-      90,
-      500,
-      900,
-      250
-     ],
-     "text": [
-      "其實是房東",
-      "在幫你繳"
-     ],
-     "size": 72,
-     "style": "amber",
-     "angle": 1.5,
-     "at": 1.3,
-     "dur": 0.5
-    },
-    {
-     "id": "photo",
-     "type": "photo_drop",
-     "image": "assets/demo/reveal_demo.png",
-     "box": [
-      160,
-      830,
-      760,
-      480
-     ],
-     "angle": -1.0,
-     "at": 2.0,
-     "dur": 0.55
-    },
-    {
-     "id": "tap",
-     "type": "tap",
-     "box": [
-      90,
-      500,
-      990,
-      750
-     ],
-     "style": "ripple",
      "mode": "point",
-     "at": 2.8,
-     "dur": 1.2
+     "trigger": "看畫面"
     }
    ]
   }
