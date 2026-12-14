@@ -72,10 +72,15 @@ def arc(cx, cy, rx, ry, a0, a1, n=24):
 
 
 def wobble(pts, amp=1.6, seed=3):
-    """手繪微抖動（固定種子，每幀一致）。"""
-    out = []
+    """手繪微彎：低頻、平滑的偏移（線條有一點手感但不發抖）。太短的筆畫（如問號的點）不抖。"""
+    if len(pts) < 3 or sum(math.dist(a, b) for a, b in zip(pts, pts[1:])) < 60:
+        return list(pts)
+    out, run = [], 0.0
     for i, (x, y) in enumerate(pts):
-        out.append((x + amp * math.sin(i * 1.7 + seed), y + amp * math.cos(i * 1.3 + seed * 2)))
+        if i:
+            run += math.dist(pts[i - 1], pts[i])
+        # 以走過的路徑長度（像素）決定相位：波長約 90～120px，和取樣點多寡無關
+        out.append((x + amp * math.sin(run / 16.0 + seed), y + amp * math.cos(run / 19.0 + seed * 2)))
     return out
 
 
