@@ -8,6 +8,7 @@
   assets/heads/holly.png         Holly Q 版大頭貼
   assets/heads/son_doubt.png     大兒子「疑惑抓頭」
   assets/heads/son_surprised.png 大兒子「驚訝」
+  assets/heads/son_understood.png 大兒子「懂了」
 """
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -291,5 +292,6 @@ if __name__ == "__main__":
     dark_pro()
     ph3 = comic_split("son", "comic_split_son_speaking.png", "assets/heads/son_doubt.png")
     comic_split("holly", "comic_split_holly_speaking.png", "assets/heads/son_surprised.png")
+    comic_split("holly", "comic_split_holly_speaking_understood.png", "assets/heads/son_understood.png")
     print("story_editorial 使用暫代底圖：", ph1)
     print("comic_split 使用暫代頭像：", ph3)
