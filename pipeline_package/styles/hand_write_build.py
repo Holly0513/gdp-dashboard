@@ -89,6 +89,7 @@ def build(s, force=False):
         text = sc.get("narration") or sc.get("text") or ""
         phrases, starts, d = nt.timeline_from_audio(text, wav, dur)
         words = nt.phrases_to_words(phrases, starts, dur)
+        scene["duration"] = dur                           # 讓動作在這一幕結束前畫完
         mp4 = work / f"hw{i:02d}.mp4"
         render_scene(scene, words, wav, dur, mp4)
         print(f"  第 {i} 幕 {dur:.1f} 秒（{how}）")

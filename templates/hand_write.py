@@ -289,12 +289,27 @@ class Act:
         self.dur = float(a.get("dur", self._default_dur()))
         if self.type == "photo" and self.mode == "point":
             self.start = max(0.0, self.start - self.TAP_AT)        # trigger 對齊「輕點瞬間」，手提前入場
+        self._fit_scene(scene)
         self.end = self.start + self.dur
         self.img_start = self.start + (self.TAP_AT if (self.type == "photo" and self.mode == "point") else 0.0)
         self.color = tuple(a.get("color", [])) or None
         self._build(scene)
 
+    def _fit_scene(self, scene):
+        """動作要在這一幕結束前畫完：太晚開始就縮短時間，再不夠就提早開始（避免畫到一半幕就結束，例如問號只剩上面一個弧）。"""
+        total = scene.get("duration")
+        if not total or self.type == "show":
+            return
+        room = total - 0.15 - self.start
+        if room >= self.dur:
+            return
+        self.dur = max(1.3 if self.type == "tap" else 0.5, room)
+        if self.start + self.dur > total - 0.15:
+            self.start = max(0.0, total - 0.15 - self.dur)
+
     def _default_dur(self):
+        if self.type == "icon" and self.a.get("icon") == "question":
+            return 0.9
         return {"strike": 1.0, "highlight": 1.1, "underline": 0.8, "icon": 1.8,
                 "tap": 1.3 if self.a.get("style", "ripple") == "ripple" else 2.2, "show": 0.3, "photo": 1.05}[self.type]
 
