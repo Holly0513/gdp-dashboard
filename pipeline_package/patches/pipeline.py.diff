@@ -1,0 +1,14 @@
+--- a/pipeline.py	2026-12-14 04:12:25.507720083 +0000
++++ b/pipeline.py	2026-12-14 04:12:25.524495408 +0000
+@@ -215,6 +215,11 @@
+         from story import build_story
+         build_story(s, force)
+         return vid, s
++    from styles import is_styled  # 其他風格（hand_write…）：styles/ 資料夾，見 styles/styles.json
++    if is_styled(s.get("style")):
++        from styles import build_styled
++        build_styled(s, force)
++        return vid, s
+     state = load_state()
+     final = OUT / vid / "final.mp4"
+     if final.exists() and not force:

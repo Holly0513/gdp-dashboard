@@ -116,3 +116,10 @@ hand_write 定案版（以及本 repo 其他預覽）目前**不符合**：
 
 ## 其他版型（保留不動）
 story_editorial / dark_pro / comic_split 規格見 HANDOFF.md 與 `templates/render_previews.py`。
+
+## 流水線套件（pipeline_package/，2026-12-14）
+- 已與 Holly 確認：把風格規則併進「影片製作流水線」，讓試算表指定風格就知道怎麼出片。**不直接改正在跑的流水線**，改成套件＋安裝說明，由電腦上的 Claude Code 備份後套用、試跑。
+- 內容：`styles/`（hand_write 出片、動作欄解析、風格登記與分派、旁白時間軸轉接）、`patches/`（sheet.py、pipeline.py 的 diff＋規格文件新增一節）、`README_安裝說明.md`。
+- 試算表新增欄：`風格`、`動作`。風格留空＝story，舊影片行為不變。
+- 已在模擬環境端對端驗證（story.py 以替身代替）；真實 story.py／Gemini 配音／Google 試算表／封面／上傳尚未驗證，見安裝說明。
+- 在安全區問題決定前，hand_write 不要直接發佈。
