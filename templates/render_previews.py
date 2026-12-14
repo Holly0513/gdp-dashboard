@@ -10,7 +10,7 @@
   assets/heads/son_surprised.png 大兒子「驚訝」
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT_R = str(ROOT / "assets/fonts/NotoSansCJKtc-Regular.otf")
@@ -71,8 +71,17 @@ def subtitle(img, lines, y, color=WHITE, shadow=True):
 
 def logo(img, color=GOLD):
     """左下角「錢袋鼠 Holly」文字 Logo（暫代；正式 logo 檔放 assets/brand/logo.png 再替換）。"""
+    mark = ROOT / "assets/brand/logo_circle.png"
+    x = 60
+    if mark.exists():  # 圓形錢袋鼠小標：三套版型共用，固定在文字左側
+        m = Image.open(mark).convert("RGBA").resize((72, 72), Image.LANCZOS)
+        circ = Image.new("L", (72, 72), 0)
+        ImageDraw.Draw(circ).ellipse([0, 0, 71, 71], fill=255)
+        m.putalpha(ImageChops.multiply(m.getchannel("A"), circ))
+        img.alpha_composite(m, (x, H - 162))
+        x += 72 + 18
     d = ImageDraw.Draw(img)
-    d.text((60, H - 150), "錢袋鼠 Holly", font=font(40, True), fill=color)
+    d.text((x, H - 150), "錢袋鼠 Holly", font=font(40, True), fill=color)
 
 
 def placeholder_avatar(label, size, fill):
@@ -180,6 +189,10 @@ def wrap_segments(d, segs, f, max_w):
     lines, cur, w = [], [], 0
     for text, col in segs:
         for ch in text:
+            if ch == "\n":  # 手動指定斷行
+                lines.append(cur)
+                cur, w = [], 0
+                continue
             cw = text_w(d, ch, f)
             if w + cw > max_w and cur:
                 lines.append(cur)
@@ -191,11 +204,17 @@ def wrap_segments(d, segs, f, max_w):
     return lines
 
 
+# 對話區整體放大 1.1 倍：版面內縮，放大後仍留 ≥30px 邊距
+ZOOM = 1.1
+AV_X = 100
+PAD_X = 40
+
+
 def bubble_panel(side, tag, avatar, segs, bubble_fill, y0, height):
     """畫一個分鏡格（RGBA 透明層，尺寸 W x height），side='left' 頭像在左、'right' 頭像在右。"""
     layer = Image.new("RGBA", (W, height), (0, 0, 0, 0))
     av = avatar
-    av_x = 50 if side == "left" else W - 50 - av.width
+    av_x = AV_X if side == "left" else W - AV_X - av.width
     av_y = (height - av.height) // 2 + 20
     layer.alpha_composite(av, (av_x, av_y))
     d = ImageDraw.Draw(layer)
@@ -207,9 +226,9 @@ def bubble_panel(side, tag, avatar, segs, bubble_fill, y0, height):
     d.text((cx, tag_y - 22), tag, font=tf, fill=NAVY if side == "left" else GOLD, anchor="mm")
 
     # 氣泡
-    bx0, bx1 = (av_x + av.width + 36, W - 70) if side == "left" else (70, av_x - 36)
+    bx0, bx1 = (av_x + av.width + 36, W - AV_X) if side == "left" else (AV_X, av_x - 36)
     f = font(46, True)
-    lines = wrap_segments(d, segs, f, (bx1 - bx0) - 72)
+    lines = wrap_segments(d, segs, f, (bx1 - bx0) - 2 * PAD_X)
     lh = 70
     bh = len(lines) * lh + 64
     by0 = (height - bh) // 2 + 20
@@ -225,7 +244,7 @@ def bubble_panel(side, tag, avatar, segs, bubble_fill, y0, height):
     else:                # 小尾巴指向右側頭像
         d.polygon([(bx1 - 2, ty - 18), (bx1 + 30, ty), (bx1 - 2, ty + 18)], fill=bubble_fill)
     for i, line in enumerate(lines):
-        x = bx0 + 36
+        x = bx0 + PAD_X
         y = by0 + 32 + i * lh
         for ch, col in line:
             d.text((x, y), ch, font=f, fill=col)
@@ -248,14 +267,14 @@ def comic_split(speaker, name, son_avatar):
     son = load_avatar(son_avatar, 220, "兒子", (120, 150, 190))
     holly = load_avatar("assets/heads/holly.png", 220, "Holly", (232, 140, 90))
     top = bubble_panel("left", "大兒子", son,
-                       [("媽，為什麼我每個月薪水都", NAVY), ("不夠用", NAVY), ("？", NAVY)],
+                       [("媽，為什麼我每個月\n薪水都不夠用？", NAVY)],
                        WHITE, 320, top_h)
     bot = bubble_panel("right", "錢袋鼠媽媽", holly,
-                       [("因為你沒有先", CREAM), ("付給自己", GOLD), ("，先存", CREAM), ("20%", GOLD), ("再花。", CREAM)],
+                       [("因為你沒有先", CREAM), ("付給自己", GOLD), ("，\n先存", CREAM), ("20%", GOLD), (" 再花。", CREAM)],
                        NAVY, 800, bot_h)
     son_talks = speaker == "son"
     for layer, y0, active in ((top, 320, son_talks), (bot, 800, not son_talks)):
-        l2, off = scaled(layer, 1.04 if active else 0.96, 1.0 if active else 0.65)
+        l2, off = scaled(layer, ZOOM * (1.04 if active else 0.96), 1.0 if active else 0.65)
         img.alpha_composite(l2, (off[0], y0 + off[1]))
     # 字幕（米白底：用深海軍藍字，不加漸層）
     gold_tag_line(img, 1400, "親子理財對話")
