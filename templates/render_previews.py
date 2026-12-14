@@ -247,7 +247,7 @@ def comic_split(speaker, name, son_avatar):
     top_h, bot_h = 420, 420
     son = load_avatar(son_avatar, 220, "兒子", (120, 150, 190))
     holly = load_avatar("assets/heads/holly.png", 220, "Holly", (232, 140, 90))
-    top = bubble_panel("left", "大兒子（23歲）", son,
+    top = bubble_panel("left", "大兒子", son,
                        [("媽，為什麼我每個月薪水都", NAVY), ("不夠用", NAVY), ("？", NAVY)],
                        WHITE, 320, top_h)
     bot = bubble_panel("right", "錢袋鼠媽媽", holly,
