@@ -43,7 +43,7 @@
 - 沒寫 `trigger` 也沒寫 `at`：該幕 0.2 秒開始。`at`=該幕內固定秒數。
 - 找不到關鍵字：印警告，退回預設 0.2 秒（請改關鍵字，不要讓動作亂跳）。
 - 場景 `t0`＝該幕在整支旁白中的起始秒數（`trigger` 以整支旁白時間查詢，自動換算成幕內時間）。
-- 注意：目前專案內**沒有**既有逐字時間軸系統；上述 words.json 是約定格式。若實際輸出（SRT、每字秒數等）格式不同，再補轉接器。
+- **已確認接法（2026-12-14）**：對齊流水線既有的 `video.subtitle_mode: narration`（story.py，`sub:narration-v4`）。見下方「旁白時間軸對接」。
 
 ### 分鏡標註範例（對應 `hand_write_scene_example.json` 幕 A）
 ```
@@ -84,6 +84,35 @@ JSON：`{"id":"pic","type":"photo","image":"assets/xxx.png","box":[80,465,920,69
 - 手部素材來源僅 200px 放大 4 倍，邊緣略軟；手是通用女性手，非 Holly 本人。
 - 台股慣例漲紅跌綠，`arrow_up`/`arrow_down` 預設皆深藍（down 範例改紅）；用顏色需與腳本一致，可用 `color` 覆蓋。
 - 範例底圖 `assets/demo/reveal_demo.png` 為示意漸層，非正式素材。
+
+## 旁白時間軸對接（已與 Holly 確認：直接對齊 subtitle_mode: narration）
+- 既有系統（story.py）把旁白在「，。！？；：」切成小句，用 ffmpeg silencedetect 找講話時段，再把每次換句分配到講話時間並對齊配音停頓（`speech_times`）。**既有系統只有「小句」層級的時間，沒有每字時間。**
+- hand_write 的 `trigger` 關鍵字就是在這些小句裡找；小句內依字數比例內插到每個字（精度與逐字顯現字幕同級）。關鍵字可跨小句，但標點不算（旁白裡的「，。」在比對時已去掉，`？！`保留）。
+- 轉接器：`templates/narration_timeline.py`
+  - `phrases_to_words(小句, 每句開始秒, dur, offset)`：**推薦**，用流水線實際算出的換頁時間。
+  - `timeline_from_audio(旁白, 配音.wav)`：沒有匯出時的估算（只做按字數分配，沒有對齊停頓，誤差約 ±0.2～0.5 秒）。
+  - 命令列：`python3 templates/narration_timeline.py 旁白.txt 配音.wav --offset 該幕起始秒 > words.json`
+- 要和字幕**完全同步**：需在流水線 story.py 的 `speech_times(...)` 後把 `times` 與小句匯出成 JSON（約 10 行，**尚未動流水線**，要改請 Holly 同意）。
+- 每幕的 `t0` = 該幕在整支旁白的起始秒數；單幕 narration 時間軸可直接用 `--offset` 接起來。
+
+## 風格統一（試算表指定 style 套用）
+- 登記表：`templates/styles.json`（name＋aliases＋實作位置＋現況）。已登記：kuaishai（貼紙圖文）、hand_write、comic_split、story（電影感寫實，別名 story_editorial）；dark_pro 保留。
+- 臥室錢包底圖等 AI 底圖：**不用另外提供**，正式出片走流水線預設 AI 生圖流程（先寫「送出描述.txt」→「待確認描述」→ 生圖 →「待審圖」→ 合成）；Holly 規定生圖前先報價，流水線的確認步驟就是這個關口。`assets/bg/bedroom_wallet.png` 只用於本 repo 的靜態預覽。
+- 全部風格共同遵守 holly-video-spec 第 13 節「視覺與配音標準（最高規範）」：思源黑體（Noto Sans TC，不可微軟正黑）、不可孤字斷行（1～2 字或單一標點不可獨立一行）、免責小字與字幕框至少留白 12px、全片繁體、品牌色（#0B1F3A／#E8B84A／#F7F1E3／#5C7699）、無粗黑框。
+- 現況限制（如實）：
+  - 「在試算表填 style 就自動套用」**目前流水線還沒有**：貼紙圖文各支用專用程式；`sheet.py` 沒有 style 欄的分派。要做需改流水線（`sheet.py`＋出片入口），尚未動。
+  - 本 repo 的 comic_split／story_editorial／dark_pro 只是 1080x1920 **靜態預覽渲染器**，不是影片渲染。
+
+### ⚠ 安全區與最高規範的衝突（待 Holly 決定，尚未改）
+holly-video-spec 第 1～3 節：安全區 x 60～960、y 300～1560；字幕 y 1114～1380；logo 左下 x54、y 1414～1490；上方 y 0～300 與下方 y 1560～1920 是危險區。
+hand_write 定案版（以及本 repo 其他預覽）目前**不符合**：
+| 項目 | 規範 | hand_write 現況 |
+|---|---|---|
+| 報頭（英文副標、主標、免責） | 不可在 y<300 | y 96～320，進入上方危險區 |
+| 字幕 | y 1114～1380 | y 1560 起（兩行到約 1700） |
+| logo | x54、y 1414～1490 | y 1752～1836（下方危險區） |
+| 舞台內容 | y 300～1560 | 大致在內，但字幕/logo 往上移後要重排 |
+要符合規範，報頭要整體下移、字幕與 logo 要上移，舞台也要重排，會改變已定案的版面。**未經 Holly 同意不改。**
 
 ## 其他版型（保留不動）
 story_editorial / dark_pro / comic_split 規格見 HANDOFF.md 與 `templates/render_previews.py`。

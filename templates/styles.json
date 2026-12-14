@@ -1,0 +1,38 @@
+{
+  "_說明": "風格名稱登記表：試算表／腳本的 style 欄填 name 或任一 aliases 即指到同一套版型。status 欄如實標出各版型目前做到哪裡。",
+  "kuaishai": {
+    "aliases": ["貼紙圖文", "貼紙圖文影片", "動態圖文", "T01", "sticker"],
+    "label": "貼紙圖文（預設版型，升級版）",
+    "impl": "C:\\video-teardown\\motion\\kuaishai.py（流水線外的專用程式，不在本 repo）",
+    "status": "可出片（靜音版/各支專用程式）；尚未接進試算表自動出片",
+    "audio": "字幕時間照配音（AI 配音或 Holly 錄音）"
+  },
+  "hand_write": {
+    "aliases": ["手繪紙筆試算", "手繪紙筆試算風"],
+    "label": "手繪紙筆試算風（主力招牌）",
+    "impl": "templates/hand_write.py",
+    "status": "版面與動作定案；已有場景 JSON + 關鍵字時間軸；尚未輸出 1080x1920 正式影片、未接試算表",
+    "audio": "trigger 關鍵字對齊 narration 字幕時間軸（templates/narration_timeline.py）"
+  },
+  "comic_split": {
+    "aliases": ["母子雙人對話", "雙人漫畫對話分鏡"],
+    "label": "母子雙人對話（上下兩格）",
+    "impl": "templates/render_previews.py（comic_split，靜態預覽）",
+    "status": "只有 1080x1920 靜態預覽，沒有影片渲染",
+    "audio": "未接"
+  },
+  "story": {
+    "aliases": ["story_editorial", "電影感寫實", "電影感實景風"],
+    "label": "電影感寫實風（AI 生圖底圖＋深藍漸層遮罩＋字幕）",
+    "impl": "流水線既有 style: story（story.py，AI 生圖）；本 repo templates/render_previews.py 的 story_editorial 只是靜態預覽",
+    "status": "流水線可出片；底圖走系統預設 AI 生圖流程（先確認描述→待審圖→合成）",
+    "audio": "字幕跟著旁白（subtitle_mode: narration）"
+  },
+  "dark_pro": {
+    "aliases": ["深藍財經數據風"],
+    "label": "深藍財經數據風（本次未列入統一清單，保留）",
+    "impl": "templates/render_previews.py（dark_pro，靜態預覽）",
+    "status": "只有靜態預覽",
+    "audio": "未接"
+  }
+}

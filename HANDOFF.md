@@ -23,7 +23,13 @@
 - comic_split 三處微調完成：手動斷行、對話區 ZOOM=1.1（版面內縮）、氣泡內距 PAD_X=40；兒子標籤只寫「大兒子」（用戶不要年齡）
 - 用戶確認可定案 comic_split（待其看過最新樣張）
 
-## 待辦
+## 2026-12-14 用戶確認（第三輪）
+- 臥室錢包底圖：不用提供，正式出片走流水線預設 AI 生圖流程
+- 時間軸：對齊流水線 subtitle_mode: narration（只有小句層級時間）；轉接器 templates/narration_timeline.py
+- 「規格模式統一」＝所有風格（kuaishai／hand_write／comic_split／story）遵守 holly-video-spec 第 13 節最高規範；登記表 templates/styles.json
+- 待 Holly 決定：hand_write（及其他預覽）版面不符安全區規範（見 CLAUDE.md「安全區與最高規範的衝突」）
+
+## 待辦（舊，部分已解決）
 1. 臥室錢包底圖 → `assets/bg/bedroom_wallet.png`（用戶尚未提供），然後重跑 `python3 templates/render_previews.py` 出正式 story_editorial
 2. 「規格模式日後要統一」：用戶原話，意思未確認；建議問清楚，可能是把邊距/內距/Logo 位置/字級抽成三套共用設定
 3. （已完成）「懂了」Q 版貼紙已確認並接進腳本
