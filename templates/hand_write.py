@@ -292,7 +292,7 @@ class Act:
         self.type = a["type"]
         self.id = a.get("id", self.type)
         self.start = resolve_start(a, words, t0)
-        dflt = {"tap": "point", "show": "auto_ink"}.get(self.type, "draw")
+        dflt = {"tap": "point", "show": "auto_ink", "sticky": "auto_ink", "photo_drop": "auto_ink"}.get(self.type, "draw")
         self.mode = a.get("mode", dflt)
         if self.type == "tap":
             self.mode = a.get("mode", "point")
@@ -303,7 +303,8 @@ class Act:
 
     def _default_dur(self):
         return {"strike": 1.0, "highlight": 1.1, "underline": 0.8, "icon": 1.8, "reveal": 2.4,
-                "tap": 1.3 if self.a.get("style", "ripple") == "ripple" else 2.2, "show": 0.3}[self.type]
+                "tap": 1.3 if self.a.get("style", "ripple") == "ripple" else 2.2, "show": 0.3,
+                "sticky": 0.5, "photo_drop": 0.55}[self.type]
 
     @property
     def hand(self):
@@ -337,6 +338,10 @@ class Act:
             self.box = tuple(a["box"])
             self.trace, self.hh = serpentine(self.box, a.get("rows", 6))
             self.img = Image.open(ROOT / a["image"]).convert("RGBA") if a.get("image") else None
+        elif t == "sticky":
+            self.card = make_sticky(a)
+        elif t == "photo_drop":
+            self.card = make_photo(a)
         elif t == "tap":
             b = text_box(scene, a["target"]) if "target" in a else tuple(a["box"])
             self.tb = b
@@ -457,6 +462,70 @@ def draw_text(img, tx, alpha=1.0):
     img.alpha_composite(lay)
 
 
+def ease_out(t):
+    t = clamp01(t)
+    return 1 - (1 - t) ** 3
+
+
+def make_sticky(a):
+    """便利貼：暖琥珀金(#F9E8B2)或米白方格，頂部深色膠帶條，深海軍藍粗體字。回傳 RGBA 卡片（含膠帶外擴）。"""
+    x, y, w, h = a["box"]
+    style = a.get("style", "amber")
+    base = (249, 232, 178) if style == "amber" else (250, 246, 235)
+    pad = 24
+    card = Image.new("RGBA", (w, h + pad), (0, 0, 0, 0))
+    d = ImageDraw.Draw(card)
+    # 紙面：上淺下略深的微漸層
+    for yy in range(h):
+        k = yy / h
+        c = tuple(int(v - 10 * k) for v in base)
+        d.line([(0, pad + yy), (w, pad + yy)], fill=c + (255,))
+    if style == "grid":
+        for gx in range(0, w, 30):
+            d.line([(gx, pad), (gx, pad + h)], fill=(214, 205, 186, 150), width=1)
+        for gy in range(0, h, 30):
+            d.line([(0, pad + gy), (w, pad + gy)], fill=(214, 205, 186, 150), width=1)
+    # 頂部膠帶條（半透明、比紙面深）
+    tw = int(w * 0.3)
+    d.rectangle([(w - tw) // 2, 0, (w + tw) // 2, 40], fill=(196, 170, 108, 190))
+    # 文字（深海軍藍粗體，可多行，置中）
+    lines = a["text"] if isinstance(a["text"], list) else str(a["text"]).split("\n")
+    f = font(a.get("size", 64), True)
+    lh = int(a.get("size", 64) * 1.35)
+    ty = pad + (h - lh * len(lines)) / 2 + lh / 2 + 8
+    for i, ln in enumerate(lines):
+        d.text((w / 2, ty + i * lh), ln, font=f, fill=NAVY + (255,), anchor="mm")
+    return card
+
+
+def make_photo(a):
+    """雜誌照片拍貼：24px 圓角 + 2px 細邊框（預設深藍）。"""
+    x, y, w, h = a["box"]
+    pic = Image.open(ROOT / a["image"]).convert("RGBA").resize((w, h), Image.LANCZOS)
+    return _rounded_framed(pic, a.get("radius", 24), tuple(a.get("border_color", NAVY)), a.get("border_w", 2))
+
+
+def paste_card(img, card, box, p, angle, fade_out=1.0):
+    """卡片 ease_out 貼上：由上方略放大、略多傾斜、陰影較遠 → 落定（縮到 1.0、微傾角、陰影貼近）。"""
+    x, y, w, h = box
+    e = ease_out(p)
+    sc = lerp(1.14, 1.0, e)
+    ang = lerp(angle + 4.0, angle, e)
+    dy = lerp(-46, 0, e)
+    alpha = clamp01(p * 3) * fade_out
+    c = card.resize((int(card.width * sc), int(card.height * sc)), Image.LANCZOS).rotate(ang, resample=Image.BICUBIC, expand=True)
+    cx = x + w / 2
+    cy = y + (card.height - (0 if card.height == h else 24)) / 2 + dy      # 便利貼含 24px 膠帶外擴
+    pos = (int(cx - c.width / 2), int(cy - c.height / 2))
+    off = lerp(26, 8, e)                                                  # 陰影：落下時較遠、貼上時貼近
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sh.paste((20, 25, 40, int(95 * alpha)), (pos[0] + 4, pos[1] + int(off)), c.getchannel("A"))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(lerp(16, 9, e))))
+    if alpha < 1:
+        c.putalpha(c.getchannel("A").point(lambda v: int(v * alpha)))
+    img.alpha_composite(c, pos)
+
+
 def _rounded_framed(pic, r, color, bw):
     """底圖加圓角（預設 24px）與細邊框（預設 2px 深藍）；4 倍超取樣讓圓角邊緣平滑。"""
     w, h = pic.size
@@ -535,6 +604,13 @@ def render_frame(scene, t, words, with_chrome=True):
             if a.circle is not None and rel >= a.circ_start:             # 手繪紅圈框住重點
                 cp = clamp01((rel - a.circ_start) / (a.dur - a.circ_start))
                 img.alpha_composite(_stroke_layer(a.circle.at(cp)[0], a.color or RED, 7, 255))
+    # 3.5) 便利貼 / 照片拍貼（貼在舞台最上層，可覆蓋舊重點；手在它們之上）
+    for a in acts:
+        if a.type in ("sticky", "photo_drop") and t >= a.start:
+            until = a.a.get("until")
+            fo = 1.0 if until is None else clamp01(1 - (t - until) / 0.25)
+            if fo > 0:
+                paste_card(img, a.card, a.a["box"], a.p(t), a.a.get("angle", 1.5 if a.type == "sticky" else -1.0), fo)
     # 4) 字幕 / logo / 手
     if with_chrome:
         sub = scene.get("subtitle")
@@ -576,10 +652,10 @@ def load_example():
 
 def main():
     scenes, words = load_example()
-    A, B, C = scenes
+    A, B, C, D = scenes
     shots = [(A, 2.2, "A1 draw：紅筆劃掉"), (A, 6.6, "A2 draw：金色螢光筆"), (A, 9.6, "A3 draw：畫房子"),
              (A, 12.0, "A4 point：敲兩下＋波紋"), (A, 13.1, "A5 point：手繪紅圈"),
-             (B, 6.5, "B auto_ink：無手圖示庫"), (C, 2.0, "C draw：筆刷揭露底圖")]
+             (B, 6.5, "B auto_ink：無手圖示庫"), (C, 1.5, "C photo_drop：照片拍貼"), (D, 3.5, "D sticky：便利貼＋拍貼＋點重點")]
     frames = []
     for sc, t, label in shots:
         f = render_frame(sc, t, words)
@@ -597,6 +673,7 @@ def main():
     sheet.save(OUT / "hand_write_modes_overview.png")
     print("saved", OUT / "hand_write_modes_overview.png")
     if "--mp4" in sys.argv:
+        render_mp4(D, words, OUT / "hand_write_sticky_test.mp4")
         render_mp4(A, words, OUT / "hand_write_sceneA.mp4")
         print("saved", OUT / "hand_write_sceneA.mp4")
 
