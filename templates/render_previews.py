@@ -74,12 +74,14 @@ def logo(img, color=GOLD):
     mark = ROOT / "assets/brand/logo_circle.png"
     x = 60
     if mark.exists():  # 圓形錢袋鼠小標：三套版型共用，固定在文字左側
-        m = Image.open(mark).convert("RGBA").resize((72, 72), Image.LANCZOS)
-        circ = Image.new("L", (72, 72), 0)
-        ImageDraw.Draw(circ).ellipse([0, 0, 71, 71], fill=255)
+        m = Image.open(mark).convert("RGBA").resize((84, 84), Image.LANCZOS)
+        circ = Image.new("L", (84, 84), 0)
+        ImageDraw.Draw(circ).ellipse([0, 0, 83, 83], fill=255)
         m.putalpha(ImageChops.multiply(m.getchannel("A"), circ))
-        img.alpha_composite(m, (x, H - 162))
-        x += 72 + 18
+        img.alpha_composite(m, (x, H - 168))
+        if color == GOLD:  # 深色底：圓標與背景同色，加一圈細金邊
+            ImageDraw.Draw(img).ellipse([x - 1, H - 169, x + 84, H - 84], outline=GOLD, width=3)
+        x += 84 + 18
     d = ImageDraw.Draw(img)
     d.text((x, H - 150), "錢袋鼠 Holly", font=font(40, True), fill=color)
 
