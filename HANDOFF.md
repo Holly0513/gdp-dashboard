@@ -18,6 +18,7 @@
 ## 本次已完成
 - Holly 大頭貼：`assets/heads/holly.png`（取自 Drive「影片自動上架/assets/heads/smile.png」；另有 7 種表情在同資料夾，需要再取）
 - 大兒子貼紙：`assets/heads/son_doubt.png`（疑惑 v2）、`son_surprised.png`（驚訝 v2 偏男生版）。Canva generate-image 生成（共 4 次）、去背、加白邊柔影。來源只有 200px，已放大 4 倍；沒有參考照（Canva 上傳網址被環境擋），臉不一定像本人
+- 大兒子「懂了」貼紙：`assets/heads/son_understood.png`（Canva 生成 1 次，去背放大 4 倍；尚未接進 render_previews.py，待用戶確認）
 - 圓形品牌標：`assets/brand/logo_circle.png`（深藍圓、白線錢袋鼠，取自用戶手機截圖）；`logo()` 三套共用，深色底加金邊。完整藍線白底 PNG：`assets/brand/logo_full.png`；Drive 另有 SVG（透明深藍線/白線）
 - comic_split 三處微調完成：手動斷行、對話區 ZOOM=1.1（版面內縮）、氣泡內距 PAD_X=40；兒子標籤只寫「大兒子」（用戶不要年齡）
 - 用戶確認可定案 comic_split（待其看過最新樣張）
@@ -25,7 +26,7 @@
 ## 待辦
 1. 臥室錢包底圖 → `assets/bg/bedroom_wallet.png`（用戶尚未提供），然後重跑 `python3 templates/render_previews.py` 出正式 story_editorial
 2. 「規格模式日後要統一」：用戶原話，意思未確認；建議問清楚，可能是把邊距/內距/Logo 位置/字級抽成三套共用設定
-3. 可選：補第三張兒子「懂了」貼紙（約 NT$1.3/張，Canva 扣點不明，需先問）；腳本目前只支援 doubt/surprised 兩檔名
+3. 「懂了」貼紙已生成，待用戶確認後接進腳本（目前只用 doubt/surprised）
 4. 真人錄音後跑 `templates/clean_voice.sh`
 5. 若要更高解析兒子貼紙，需在電腦前用參考照重生
 
