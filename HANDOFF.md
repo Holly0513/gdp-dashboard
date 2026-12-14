@@ -35,3 +35,9 @@
 - 生圖前先報價並取得同意（Holly 規定）
 - 預覽文案與數字為示意，非真實資料
 - comic_split 字幕用深藍字、無漸層
+
+## hand_write（手繪紙筆試算風，主力招牌版型）
+- `python3 templates/hand_write.py` → previews/hand_write_overview.png（4 格）與 hand_write_step1-4.png
+- 手部素材 `assets/hand_pen.png`：正上方俯視、筆尖在左上（HAND_TIP=(6,8)）；Canva 生成共 2 次（第 1 次側面角度被用戶退回）
+- 元素以進度 0~1 驅動，筆尖對齊軌跡末端；畫完手往右滑出。尚未輸出成影片幀序列
+- 待確認：文案、房子/大數字版位、手的大小；手部臉無參考，為通用女性手

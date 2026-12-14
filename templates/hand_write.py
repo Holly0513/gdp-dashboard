@@ -7,7 +7,7 @@
 筆尖座標 = 該元素軌跡在該進度的末端，手以筆尖對齊該點；畫完後手往右滑出畫面。
 實際影片時，只要把進度從 0 逐格推到 1 即可輸出每一幀。
 
-素材：assets/hand_pen.png（筆尖在左下角，座標見 HAND_TIP，為原圖像素）。
+素材：assets/hand_pen.png（筆尖在左上角、正上方俯視，座標見 HAND_TIP，為原圖像素）。
 """
 import math
 import random
@@ -22,8 +22,8 @@ from render_previews import (BEIGE, GOLD, NAVY, OUT, ROOT, W, H, font, logo,  # 
 
 PAPER = (233, 227, 214)
 RED = (200, 50, 45)
-HAND_TIP = (10, 468)      # hand_pen.png 內筆尖位置（原圖像素）
-HAND_SCALE = 0.62
+HAND_TIP = (6, 8)         # hand_pen.png 內筆尖位置（原圖像素，左上角）
+HAND_SCALE = 0.7
 
 
 # ---------- 紙張底 ----------
