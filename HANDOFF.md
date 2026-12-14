@@ -37,7 +37,8 @@
 - comic_split 字幕用深藍字、無漸層
 
 ## hand_write（手繪紙筆試算風，主力招牌版型）
-- `python3 templates/hand_write.py` → previews/hand_write_overview.png（4 格）與 hand_write_step1-4.png
-- 手部素材 `assets/hand_pen.png`：正上方俯視、筆尖在左上（HAND_TIP=(6,8)）；Canva 生成共 2 次（第 1 次側面角度被用戶退回）
-- 元素以進度 0~1 驅動，筆尖對齊軌跡末端；畫完手往右滑出。尚未輸出成影片幀序列
-- 待確認：文案、房子/大數字版位、手的大小；手部臉無參考，為通用女性手
+- 完整規格、動作 type、三種 mode、關鍵字觸發、分鏡標註範例：見 `CLAUDE.md`
+- 程式 `templates/hand_write.py`；範例 `templates/hand_write_scene_example.json` / `hand_write_words_example.json`
+- 已完成：螢光筆下移到中下半部且無底線、房子屋頂改琥珀金、圖示庫（6 種 + 問號）、筆刷揭露遮罩、draw/point/auto_ink、關鍵字時間軸觸發、mp4 示意輸出
+- 手部素材 `assets/hand_pen.png`：俯視角度（Canva 生成共 2 次，第 1 次側面被退回）
+- 待辦：專案內無既有逐字時間軸，格式為約定的 words.json，需對接實際輸出；尚無分鏡文字→JSON 的解析器（可選）
